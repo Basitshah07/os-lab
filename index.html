@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OS Lab — Operating System Simulator</title>
+  <meta name="description" content="An interactive Operating System simulator: CPU scheduling, page replacement, disk scheduling and deadlock avoidance with the Banker's algorithm." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f766e'/><text x='50' y='68' font-size='52' font-family='monospace' font-weight='bold' fill='white' text-anchor='middle'>OS</text></svg>" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">OS</span>
+        <span class="brand-text">OS&nbsp;Lab</span>
+      </div>
+      <nav class="topnav">
+        <a href="#cpu">CPU Scheduling</a>
+        <a href="#page">Page Replacement</a>
+        <a href="#disk">Disk Scheduling</a>
+        <a href="#deadlock">Deadlock</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Operating System concepts,<br />running live in your browser.</h1>
+      <p>
+        OS Lab simulates the four core topics of an Operating Systems course.
+        Change the inputs, run an algorithm, and watch exactly how the OS
+        makes its decisions — then compare every algorithm side by side.
+      </p>
+      <div class="hero-stats">
+        <div><strong>4</strong><span>modules</span></div>
+        <div><strong>16</strong><span>algorithms</span></div>
+        <div><strong>19</strong><span>unit tests</span></div>
+        <div><strong>0</strong><span>backend needed</span></div>
+      </div>
+    </section>
+
+    <!-- ============ CPU SCHEDULING ============ -->
+    <section class="card" id="cpu">
+      <div class="card-head">
+        <h2>CPU Scheduling</h2>
+        <p>Which process gets the CPU next? Edit the processes, pick an algorithm, and read the Gantt chart.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="input-table" id="cpuTable">
+          <thead>
+            <tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Priority*</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint">*Priority is only used by the Priority algorithm. Lower number = higher priority.</p>
+
+      <div class="controls">
+        <button class="btn ghost" id="cpuAdd" type="button">+ Add process</button>
+        <label>Algorithm
+          <select id="cpuAlgo"></select>
+        </label>
+        <label id="quantumWrap" hidden>Time quantum
+          <input id="cpuQuantum" type="number" value="2" min="1" />
+        </label>
+        <button class="btn primary" id="cpuRun" type="button">Run</button>
+        <button class="btn" id="cpuCompare" type="button">Compare all</button>
+      </div>
+
+      <div class="output" id="cpuOutput"></div>
+    </section>
+
+    <!-- ============ PAGE REPLACEMENT ============ -->
+    <section class="card" id="page">
+      <div class="card-head">
+        <h2>Page Replacement</h2>
+        <p>Memory frames are full and a new page arrives — which page gets thrown out?</p>
+      </div>
+
+      <div class="controls">
+        <label class="grow">Reference string
+          <input id="pageRefs" type="text" value="7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1" />
+        </label>
+        <label>Frames
+          <input id="pageFrames" type="number" value="3" min="1" max="10" />
+        </label>
+        <label>Algorithm
+          <select id="pageAlgo"></select>
+        </label>
+        <button class="btn primary" id="pageRun" type="button">Run</button>
+        <button class="btn" id="pageCompare" type="button">Compare all</button>
+      </div>
+
+      <div class="output" id="pageOutput"></div>
+    </section>
+
+    <!-- ============ DISK SCHEDULING ============ -->
+    <section class="card" id="disk">
+      <div class="card-head">
+        <h2>Disk Scheduling</h2>
+        <p>The disk head has to visit every requested track. The order decides how far it travels.</p>
+      </div>
+
+      <div class="controls">
+        <label class="grow">Request queue
+          <input id="diskQueue" type="text" value="98 183 37 122 14 124 65 67" />
+        </label>
+        <label>Head at
+          <input id="diskHead" type="number" value="53" min="0" />
+        </label>
+        <label>Disk size
+          <input id="diskSize" type="number" value="200" min="2" />
+        </label>
+        <label>Direction
+          <select id="diskDir">
+            <option value="right">Towards larger track</option>
+            <option value="left">Towards track 0</option>
+          </select>
+        </label>
+        <label>Algorithm
+          <select id="diskAlgo"></select>
+        </label>
+        <button class="btn primary" id="diskRun" type="button">Run</button>
+        <button class="btn" id="diskCompare" type="button">Compare all</button>
+      </div>
+
+      <div class="output" id="diskOutput"></div>
+    </section>
+
+    <!-- ============ DEADLOCK ============ -->
+    <section class="card" id="deadlock">
+      <div class="card-head">
+        <h2>Deadlock Avoidance — Banker's Algorithm</h2>
+        <p>Is the system in a safe state? One row per process, one column per resource type (A B C).</p>
+      </div>
+
+      <div class="controls presets">
+        <button class="btn ghost" id="bankSafePreset" type="button">Load safe example</button>
+        <button class="btn ghost" id="bankUnsafePreset" type="button">Load unsafe example</button>
+      </div>
+
+      <div class="bank-grid">
+        <label>Allocation
+          <textarea id="bankAlloc" rows="5" spellcheck="false"></textarea>
+        </label>
+        <label>Maximum claim
+          <textarea id="bankMax" rows="5" spellcheck="false"></textarea>
+        </label>
+        <label>Available
+          <input id="bankAvail" type="text" value="3 3 2" />
+        </label>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="bankRun" type="button">Check safety</button>
+      </div>
+
+      <div class="output" id="bankOutput"></div>
+
+      <div class="request-box">
+        <h3>Resource request check</h3>
+        <p class="hint">Should the OS grant a new request right now, or make the process wait?</p>
+        <div class="controls">
+          <label>Process
+            <input id="reqPid" type="number" value="1" min="0" />
+          </label>
+          <label>Request (A B C)
+            <input id="reqVec" type="text" value="1 0 2" />
+          </label>
+          <button class="btn" id="reqRun" type="button">Check request</button>
+        </div>
+        <div class="output" id="reqOutput"></div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Built by <strong>Basit Shah</strong> · Operating Systems concepts from the 5th semester, turned into a working simulator.</p>
+      <p class="hint">Pure HTML, CSS and JavaScript. Algorithms are verified against textbook examples — run <code>node tests/algorithms.test.js</code>.</p>
+    </footer>
+  </main>
+
+  <script src="js/algorithms.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
